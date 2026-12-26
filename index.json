@@ -1,21 +1,21 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-26T06:10:00Z",
+  "updatedAt": "2026-12-26T16:40:00Z",
   "packages": [
     {
       "id": "topluyo-bot",
       "name": "Topluyo Bot SDK",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "minOsApi": "3.5",
       "policies": [
         "os:ag"
       ],
       "repo": "https://github.com/nopenstudio/topluyo-ns",
-      "url": "https://github.com/nopenstudio/topluyo-ns/releases/download/v0.1.0/topluyo-bot.nbl",
-      "sha256": "5c215ebc985033c31c88c984c0f69ecfe0cb5dce6fe8e8c0418ee78e0a90c6a4",
+      "url": "https://github.com/nopenstudio/topluyo-ns/releases/download/v0.2.0/topluyo-bot.nbl",
+      "sha256": "df5073215f70ab4bb846f52ef30d50d30bb4aac4c99e31af0cfb85a35ee7876b",
       "protocolStatus": "LIVE_VERIFIED",
-      "summary": "Saf NopenScript Topluyo Bot SDK (REST /!apis + RFC 6455 WebSocket /!bot, HTTPS/WSS varsayılan, 429 Retry-After, token gizliliği).",
-      "manifestPath": "packages/topluyo-bot/0.1.0/manifest.json"
+      "summary": "Saf NopenScript Topluyo Bot SDK — kısa, boşluklu `Topluyo'daki ...` ve `Topluyo'yu Temel Al.` uyumlu REST/WebSocket SDK (HTTPS/WSS, 429 Retry-After, token gizliliği).",
+      "manifestPath": "packages/topluyo-bot/0.2.0/manifest.json"
     }
   ]
 }
