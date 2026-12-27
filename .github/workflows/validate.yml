@@ -18,3 +18,7 @@ jobs:
           python-version: '3.12'
       - name: Validate index.json and package manifests
         run: python3 scripts/validate_registry.py
+      - name: Nopen Dil Standardı (ns-style-check)
+        run: |
+          python3 scripts/ns-style-check.py --self-test
+          python3 scripts/ns-style-check.py

@@ -1,21 +1,21 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-26T19:43:00Z",
+  "updatedAt": "2026-12-27T06:05:00Z",
   "packages": [
     {
       "id": "topluyo-bot",
       "name": "Topluyo Bot SDK",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "minOsApi": "3.5",
       "policies": [
         "os:ag"
       ],
       "repo": "https://github.com/nopenstudio/topluyo-ns",
-      "url": "https://github.com/nopenstudio/topluyo-ns/releases/download/v0.2.1/topluyo-bot.nbl",
-      "sha256": "b01f291f012fe2ccbe3ef3d694206a9cc098e2192b82fdd5c64b5dfe3d66251b",
+      "url": "https://github.com/nopenstudio/topluyo-ns/releases/download/v0.3.0/topluyo-bot.nbl",
+      "sha256": "b334fd203c976f69eebbd214469055278ec4b6c93d00e775e596fa0e6f0ab5e2",
       "protocolStatus": "LIVE_VERIFIED",
-      "summary": "Saf NopenScript Topluyo Bot SDK — kısa, boşluklu `Topluyo'daki ...` ve `Topluyo'yu Temel Al.` uyumlu REST/WebSocket SDK (HTTPS/WSS, 429 Retry-After, token gizliliği, karma JSON/PONG dayanıklılığı).",
-      "manifestPath": "packages/topluyo-bot/0.2.1/manifest.json"
+      "summary": "Saf NopenScript Topluyo Bot SDK v0.3.0 — sayısal channel_id uyumlu, 10 satırlık ergonomi (Başlat, Komut Bekle, Yanıtla, Durdur, Aktif Mi) ve eksiksiz boşluklu Türkçe yüzey.",
+      "manifestPath": "packages/topluyo-bot/0.3.0/manifest.json"
     }
   ]
 }
