@@ -1,32 +1,37 @@
-# ns-packages — NopenScript Paket Kataloğu (v1)
+# ns-packages — NopenScript Paket Kataloğu (`schema: 1`)
 
-Nopen Studio ve Nopen Editor için statik `.nbl` paket kataloğu.
+**Nopen Studio** ve **Nopen Editor** (`Kütüphaneler` sekmesi) için statik, SHA-256 doğrulamalı `.nbl` kütüphane kataloğu.
+
+> **Kodlama Anayasası:** Tüm paket manifestleri, `exports` adları ve parametre adları [AGENTS.md](AGENTS.md) içindeki **NopenScript Dil ve İsimlendirme Anayasası**'na (boşluklu doğal Türkçe, eksiksiz Türkçe karakter, alt çizgisiz yüzey, küçük harfli gömülü operatör kanunu) uymak zorundadır. CI üzerinde hem `scripts/validate_registry.py` hem `scripts/ns-style-check.py` çalıştırılır.
+
+## Yayınlanan Paketler
+
+| Paket ID | Ad | Sürüm | En Az NopenOS API | Politika | Durum |
+| --- | --- | --- | --- | --- | --- |
+| `topluyo-bot` | Topluyo Bot SDK | `0.3.0` | `3.5` | `os:ag` | `LIVE_VERIFIED` |
 
 ## Nopen Editor Kataloğu Nasıl Okur?
 
-1. **Tek İstekle Katalog Keşfi**:
-   - Editor başlangıçta veya paket yöneticisi açıldığında yalnızca `index.json` dosyasını (`schema: 1`) tek bir HTTPS GET isteğiyle okur.
-   - Her paket kaydı şu temel alanları içerir: `id`, `name`, `version`, `minOsApi`, `policies`, `repo`, `url`, `sha256`, `protocolStatus`, `summary`, `manifestPath`.
-2. **Ayrıntı ve Otomatik Tamamlama**:
-   - Kullanıcı bir paketi seçtiğinde Editor, `manifestPath` (ör. `packages/topluyo-bot/0.1.0/manifest.json`) dosyasını okuyarak politika açıklamalarını (`policyDescriptions`) ve dışa aktarılan Nesne/Fiil imzalarını (`exports`) yükler.
-3. **Güvenli İndirme ve Doğrulama**:
-   - Yalnızca `https://` üzerinden `.nbl` dosyası indirilir.
-   - İndirilen `.nbl` dosyasının SHA-256 özeti, `index.json` içindeki 64 karakterlik `sha256` değeriyle birebir eşleşmeden proje dizinine eklenmez.
-   - Hedef proje `minOsApi` sürümü ve gerekli `policies` (`POLICY_REQUEST`, ör. `os:ag`) kullanıcı onayına sunulur.
+1. **Tek İstekle Katalog Keşfi:**
+   - Editor başlangıçta veya `Kütüphaneler` sekmesi açıldığında `index.json` (`schema: 1`) dosyasını tek bir HTTPS GET isteğiyle okur (çevrimdışı yerel önbellekli).
+   - Temel alanlar: `id`, `name`, `version`, `minOsApi`, `policies`, `repo`, `url`, `sha256`, `protocolStatus`, `summary`, `manifestPath`.
+2. **Ayrıntı ve Dinamik Kod Tamamlama:**
+   - Seçilen paketin `manifestPath` (ör. `packages/topluyo-bot/0.3.0/manifest.json`) dosyası okunarak politika açıklamaları (`policyDescriptions`) ve dışa aktarılan fiil imzaları (`exports`) önbelleğe alınır; APK güncellemesi gerekmeden editör tamamlamasında (`Topluyo'yu temel al.`, `Başlat`, `Komut Bekle`, `Yanıtla`, `Durdur`, `Aktif Mi`) görünür.
+3. **Güvenli İndirme ve SHA-256 Doğrulama:**
+   - Yalnızca `https://` URL kabul edilir.
+   - İndirilen `.nbl` dosyasının SHA-256 özeti `index.json` içindeki 64 karakterlik hex özetle birebir eşleşmeden diske yazılmaz.
+   - Doğrulanan paket projenin `libs/<id>.nbl` yoluna (path traversal korumalı) kaydedilir ve `nopen.project.json` içine `"dependencies"` + gerekli politika (`os:ag`) eklenir.
 
-## Yeni `.nbl` Paket Ekleme Kuralı
+## Yeni `.nbl` Paket Ekleme veya Güncelleme Kuralı
 
-1. Paket kaynağını saf NopenScript (`.ns`) ile deterministik `.nbl` olarak derleyin ve E2E + ASan/UBSan/LSan testlerinden geçirin.
-2. Paket deposunda SemVer etiketi (`vX.Y.Z`) ve GitHub Release yayınlayıp `.nbl` çıktısının SHA-256 özetini hesaplayın.
-3. `packages/<paket-id>/<surum>/manifest.json` dosyasını oluşturun:
-   - `id`: yalnızca küçük harf, rakam ve tire (`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
-   - `version`: katı SemVer (`X.Y.Z`)
-   - `url` / `repo`: yalnızca `https://`
-   - `sha256`: 64 küçük harfli hex
-   - `exports`: `nopen inspect-library` çıktısıyla birebir uyumlu dışa aktarım imzaları
-4. `index.json` içine ilgili kaydı ekleyin (`updatedAt` alanını UTC ISO-8601 olarak güncelleyin, tekrarlı `id+version` eklemeyin).
-5. Doğrulayıcıyı çalıştırın:
+1. Paket kaynağını saf NopenScript (`.ns`) ile deterministik `.nbl` olarak derleyin ve E2E + ASan/UBSan/LSan + `ns-style-check.py` kapılarından geçirin.
+2. **Önce** paket deposunda SemVer etiketli (`vX.Y.Z`) GitHub Release yayınlayın ve `.nbl` dosyasının yayında olduğunu (HTTP 200) doğrulayın.
+3. `packages/<paket-id>/<sürüm>/manifest.json` dosyasını oluşturun (`id`: `^[a-z0-9]+(?:-[a-z0-9]+)*$`, `version`: katı SemVer `X.Y.Z`, `url`/`repo`: yalnızca `https://`, `sha256`: 64 küçük harfli hex, `exports`: boşluklu doğal Türkçe).
+4. `index.json` kaydını güncelleyin (`updatedAt` UTC ISO-8601) ve dizinlenmemiş yetim manifest bırakmayın.
+5. Tüm doğrulayıcıları çalıştırın:
 
 ```bash
-python3 scripts/validate_registry.py --verify-artifact <paket-id> <yerel-nbl-dosyasi>
+python3 scripts/ns-style-check.py --self-test
+python3 scripts/ns-style-check.py
+python3 scripts/validate_registry.py --verify-artifact <paket-id> <yerel-nbl-dosyası>
 ```
