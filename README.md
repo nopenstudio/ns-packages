@@ -8,7 +8,10 @@
 
 | Paket ID | Ad | Sürüm | En Az NopenOS API | Politika | Durum |
 | --- | --- | --- | --- | --- | --- |
+| `topluyo-bot` | Topluyo Bot SDK | `0.3.0` | `3.5` | `os:ag` | `LIVE_VERIFIED` |
 | `topluyo-bot` | Topluyo Bot SDK | `2.0.0` | `3.5` | `os:ag` | `LIVE_VERIFIED` |
+
+Nopen Editor 0.4.x, [index.json](index.json) üzerinden 0.3.0 paketini görür. NopenScript v2 ve şablon kitaplıkları için [index-v2.json](index-v2.json) kullanılır. Bot kodunu taşırken [Topluyo SDK kılavuzundaki](https://github.com/nopenstudio/topluyo-ns) `kat "topluyo".` ve `Bot` örneğini izleyin.
 
 ## Nopen Editor Kataloğu Nasıl Okur?
 
@@ -16,7 +19,7 @@
    - Editor başlangıçta veya `Kütüphaneler` sekmesi açıldığında `index.json` (`schema: 1`) dosyasını tek bir HTTPS GET isteğiyle okur (çevrimdışı yerel önbellekli).
    - Temel alanlar: `id`, `name`, `version`, `minOsApi`, `policies`, `repo`, `url`, `sha256`, `protocolStatus`, `summary`, `manifestPath`.
 2. **Ayrıntı ve Dinamik Kod Tamamlama:**
-   - Seçilen paketin `manifestPath` (ör. `packages/topluyo-bot/2.0.0/manifest.json`) dosyası okunarak politika açıklamaları (`policyDescriptions`), şablonlar (`templates`: `Bot`, `Komut`, `Zamanlayıcı`, `Duyuru`) ve dışa aktarılan fiil imzaları (`exports`) önbelleğe alınır; APK güncellemesi gerekmeden editör tamamlamasında (`kat "topluyo".`, `Bot`, `Komut`, `Zamanlayıcı`, `Duyuru`, `anahtar`, `yeniden bağlan`, `yanıtla`, `gönder`) görünür.
+   - NopenScript v2 desteği olan Editor, `packages/topluyo-bot/2.0.0/manifest.json` kaydından politika açıklamalarını, fiil imzalarını ve `Bot`, `Komut`, `Zamanlayıcı`, `Duyuru` şablonlarını okuyup kod tamamlamasında gösterir.
 3. **Güvenli İndirme ve SHA-256 Doğrulama:**
    - Yalnızca `https://` URL kabul edilir.
    - İndirilen `.nbl` dosyasının SHA-256 özeti `index.json` içindeki 64 karakterlik hex özetle birebir eşleşmeden diske yazılmaz.
@@ -33,7 +36,7 @@
 ```bash
 python3 scripts/ns-style-check.py --self-test
 python3 scripts/ns-style-check.py
-python3 scripts/validate_registry.py --verify-artifact <paket-id> <yerel-nbl-dosyası>
+python3 scripts/validate_registry.py --index index-v2.json --verify-artifact <paket-id> <yerel-nbl-dosyası>
 ```
 
 ## Lisans

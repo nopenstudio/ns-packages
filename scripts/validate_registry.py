@@ -13,6 +13,7 @@ import re
 import sys
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+INDEX_NAMES = ("index.json", "index-v2.json")
 
 RE_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 RE_SEMVER = re.compile(
@@ -192,17 +193,10 @@ def validate_manifest(manifest_file: Path, index_entry: dict, repo_root: Path):
     return manifest
 
 
-def validate_registry(repo_root: Path, verify_artifact=None):
-    schema_path = repo_root / "schema/index.schema.json"
-    if not schema_path.is_file():
-        fail("Missing schema/index.schema.json")
-    schema_doc = json.loads(schema_path.read_text(encoding="utf-8"))
-    if schema_doc.get("properties", {}).get("schema", {}).get("const") != 1:
-        fail("schema/index.schema.json must enforce schema const == 1")
-
-    index_path = repo_root / "index.json"
+def validate_index(repo_root: Path, index_name: str):
+    index_path = repo_root / index_name
     if not index_path.is_file():
-        fail("Missing index.json")
+        fail(f"Missing {index_name}")
     index_doc = json.loads(index_path.read_text(encoding="utf-8"))
     if not isinstance(index_doc, dict):
         fail("index.json root must be an object")
@@ -230,18 +224,35 @@ def validate_registry(repo_root: Path, verify_artifact=None):
         manifest = validate_manifest(manifest_file, entry, repo_root)
         entries_by_id.setdefault(entry["id"], []).append((entry, manifest))
 
-    # Ensure every packages/*/*/manifest.json on disk is indexed and valid
+    print(f"PASS {index_name} schema=1 packages={len(packages)} manifests={len(indexed_manifests)}")
+    return entries_by_id, indexed_manifests
+
+
+def validate_registry(repo_root: Path, verify_artifact=None, index_name=INDEX_NAMES[0]):
+    schema_path = repo_root / "schema/index.schema.json"
+    if not schema_path.is_file():
+        fail("Missing schema/index.schema.json")
+    schema_doc = json.loads(schema_path.read_text(encoding="utf-8"))
+    if schema_doc.get("properties", {}).get("schema", {}).get("const") != 1:
+        fail("schema/index.schema.json must enforce schema const == 1")
+
+    indexes = {}
+    indexed_manifests = set()
+    for name in INDEX_NAMES:
+        entries, manifests = validate_index(repo_root, name)
+        indexes[name] = entries
+        indexed_manifests.update(manifests)
+
     disk_manifests = {p.resolve() for p in (repo_root / "packages").glob("*/*/manifest.json")}
     orphans = disk_manifests - indexed_manifests
     if orphans:
         fail(f"Unindexed manifest files found on disk: {[str(p.relative_to(repo_root)) for p in sorted(orphans)]}")
 
-    print(f"PASS index.json schema=1 packages={len(packages)} manifests={len(indexed_manifests)}")
-
     if verify_artifact:
+        entries_by_id = indexes[index_name]
         pkg_id, artifact_str = verify_artifact
         if pkg_id not in entries_by_id:
-            fail(f"--verify-artifact: package id {pkg_id!r} not found in index.json")
+            fail(f"--verify-artifact: package id {pkg_id!r} not found in {index_name}")
         artifact_path = Path(artifact_str).resolve()
         if not artifact_path.is_file():
             fail(f"--verify-artifact: file not found: {artifact_path}")
@@ -266,6 +277,8 @@ def validate_registry(repo_root: Path, verify_artifact=None):
 
 def main():
     parser = argparse.ArgumentParser(description="Validate NopenScript package registry (ns-packages)")
+    parser.add_argument("--index", choices=INDEX_NAMES, default=INDEX_NAMES[0],
+                        help="Select the catalog for --verify-artifact")
     parser.add_argument(
         "--verify-artifact",
         nargs=2,
@@ -274,7 +287,7 @@ def main():
     )
     args = parser.parse_args()
     try:
-        validate_registry(REPO_ROOT, verify_artifact=args.verify_artifact)
+        validate_registry(REPO_ROOT, verify_artifact=args.verify_artifact, index_name=args.index)
     except Exception as exc:
         print(f"FAIL {exc}", file=sys.stderr)
         sys.exit(1)

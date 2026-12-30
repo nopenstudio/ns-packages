@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-30T07:22:00Z",
+  "packages": [
+    {
+      "id": "topluyo-bot",
+      "name": "Topluyo Bot SDK",
+      "version": "2.0.0",
+      "minOsApi": "3.5",
+      "policies": [
+        "os:ag"
+      ],
+      "repo": "https://github.com/nopenstudio/topluyo-ns",
+      "url": "https://github.com/nopenstudio/topluyo-ns/releases/download/v2.0.0/topluyo-bot.nbl",
+      "sha256": "4f93b0235da04b897204f01e5418e8881c4fcc32892c8887318b9fa83eb288dc",
+      "protocolStatus": "LIVE_VERIFIED",
+      "summary": "NopenScript v2 (--katı) deklaratif Topluyo Bot SDK — Bot, Komut, Zamanlayıcı ve Duyuru şablonları, otomatik bot diriltme, 429 Retry-After kurtarma ve küçük harfli v2 protokol fiilleri.",
+      "manifestPath": "packages/topluyo-bot/2.0.0/manifest.json"
+    }
+  ]
+}
