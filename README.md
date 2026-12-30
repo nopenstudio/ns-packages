@@ -35,3 +35,7 @@ python3 scripts/ns-style-check.py --self-test
 python3 scripts/ns-style-check.py
 python3 scripts/validate_registry.py --verify-artifact <paket-id> <yerel-nbl-dosyası>
 ```
+
+## Lisans
+
+NopenScript paket kataloğu ve Nopen Studio’nun bu katalog için ürettiği paketler [MIT](LICENSE) ile lisanslanır. Katalogdaki Topluyo Bot SDK paketi de [MIT lisanslı SDK kaynağından](https://github.com/nopenstudio/topluyo-ns/blob/main/LICENSE) üretilir. Kataloğa paket eklerken paketin kendi lisans ve telif bildirimlerini dağıtımla birlikte koruyun.
